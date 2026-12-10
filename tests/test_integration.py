@@ -13,7 +13,7 @@ from custom_components.hidroelectrica_ro.const import DOMAIN
 
 H = "https://hidroelectrica-svc.smartcmobile.com"
 TODAY = date.today()
-DUE_PAST = (TODAY - timedelta(days=20)).strftime("%m/%d/%Y")
+DUE_PAST = (TODAY - timedelta(days=20)).strftime("%d/%m/%Y")
 OPEN_START = (TODAY - timedelta(days=1)).strftime("%m/%d/%Y")
 OPEN_END = (TODAY + timedelta(days=2)).strftime("%m/%d/%Y")
 
@@ -110,17 +110,17 @@ async def _setup(hass, aioclient_mock, **kw):
 async def test_entities(hass: HomeAssistant, aioclient_mock) -> None:
     await _setup(hass, aioclient_mock)
     p = "hidroelectrica_8000111222_"
-    assert hass.states.get(f"sensor.{p}balance_due").state == "1398.54"
-    assert hass.states.get(f"sensor.{p}overdue_amount").state == "1398.54"
-    assert hass.states.get(f"binary_sensor.{p}overdue_invoice").state == "on"
-    assert hass.states.get(f"sensor.{p}last_invoice").state == "523.97"
-    assert hass.states.get(f"sensor.{p}meter_index").state == "14128.0"
-    assert hass.states.get(f"sensor.{p}last_reading_date").state == "2026-10-23"
-    assert hass.states.get(f"sensor.{p}last_month_usage").state == "256.0"
-    assert hass.states.get(f"sensor.{p}usage_this_year").state == "561.0"
-    assert hass.states.get(f"sensor.{p}payments_this_year").state == "479.88"
-    assert hass.states.get(f"binary_sensor.{p}reading_window_open").state == "on"
-    assert hass.states.get(f"number.{p}index_to_send").state == "14128.0"
+    assert hass.states.get(f"sensor.{p}sold_de_plata").state == "1398.54"
+    assert hass.states.get(f"sensor.{p}suma_restanta").state == "1398.54"
+    assert hass.states.get(f"binary_sensor.{p}factura_restanta").state == "on"
+    assert hass.states.get(f"sensor.{p}ultima_factura").state == "523.97"
+    assert hass.states.get(f"sensor.{p}index_contor").state == "14128.0"
+    assert hass.states.get(f"sensor.{p}data_ultimei_citiri").state == "2026-10-23"
+    assert hass.states.get(f"sensor.{p}consum_ultima_luna").state == "256.0"
+    assert hass.states.get(f"sensor.{p}consum_anul_curent").state == "561.0"
+    assert hass.states.get(f"sensor.{p}plati_anul_curent").state == "479.88"
+    assert hass.states.get(f"binary_sensor.{p}autocitire_deschisa").state == "on"
+    assert hass.states.get(f"number.{p}index_de_trimis").state == "14128.0"
 
 
 async def test_submit(hass: HomeAssistant, aioclient_mock) -> None:

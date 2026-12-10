@@ -242,7 +242,7 @@ def parse_bill(resp: dict[str, Any] | None, out: AccountData) -> None:
     if balance is None:
         balance = to_float(get(res, "billamount"))
     out.balance = balance
-    out.balance_due = to_date(get(res, "duedate", "DueDate"))
+    out.balance_due = to_date(get(res, "duedate", "DueDate"), day_first=True)
     out.current_invoice_ref = get(res, "invoicenumber", "InvoiceNumber")
 
 
@@ -257,8 +257,8 @@ def parse_history(resp: dict[str, Any] | None, out: AccountData) -> None:
         invoices.append(
             Invoice(
                 number=str(get(row, "invoiceId", "InvoiceNumber", "exbel", "invoiceNo") or "") or None,
-                issued=to_date(get(row, "invoiceDate", "BillDate", "date")),
-                due=to_date(get(row, "dueDate", "DueDate")),
+                issued=to_date(get(row, "invoiceDate", "BillDate", "date"), day_first=True),
+                due=to_date(get(row, "dueDate", "DueDate"), day_first=True),
                 amount=to_float(get(row, "amount", "Amount", "billamount")),
                 kind=get(row, "invoiceType", "type", "Type"),
             )
@@ -268,7 +268,7 @@ def parse_history(resp: dict[str, Any] | None, out: AccountData) -> None:
     for row in res.get("objBillingPaymentHistoryEntity") or []:
         payments.append(
             Payment(
-                paid=to_date(get(row, "paymentDate", "PaymentDate", "date")),
+                paid=to_date(get(row, "paymentDate", "PaymentDate", "date"), day_first=True),
                 amount=to_float(get(row, "amount", "Amount")),
                 channel=get(row, "channel", "PaymentChannel", "PaymentMethod"),
             )

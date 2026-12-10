@@ -2,46 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "iHidro account",
-        "description": "Use the same login as the iHidro app.",
+        "title": "Cont iHidro",
+        "description": "Folosește aceleași date ca în aplicația iHidro.",
         "data": {
-          "username": "Email or username",
-          "password": "Password"
+          "username": "Email sau utilizator",
+          "password": "Parolă"
         }
       },
       "accounts": {
-        "title": "Supply points",
-        "description": "Pick the accounts to track.",
+        "title": "Locuri de consum",
+        "description": "Alege codurile de încasare pe care le urmărești.",
         "data": {
-          "accounts": "Accounts"
+          "accounts": "Coduri de încasare"
         }
       },
       "reauth_confirm": {
-        "title": "Re-authenticate iHidro",
-        "description": "The password for {username} is no longer accepted. Enter the new one.",
+        "title": "Reautentificare iHidro",
+        "description": "Parola pentru {username} nu mai este acceptată. Introdu parola nouă.",
         "data": {
-          "password": "Password"
+          "password": "Parolă"
         }
       }
     },
     "error": {
-      "invalid_auth": "Invalid username or password.",
-      "cannot_connect": "Cannot reach iHidro. Try again later.",
-      "no_accounts": "The login has no supply points."
+      "invalid_auth": "Utilizator sau parolă greșită.",
+      "cannot_connect": "Nu mă pot conecta la iHidro. Încearcă mai târziu.",
+      "no_accounts": "Contul nu are niciun loc de consum."
     },
     "abort": {
-      "already_configured": "Account already configured.",
-      "reauth_successful": "Re-authentication successful."
+      "already_configured": "Contul este deja configurat.",
+      "reauth_successful": "Reautentificare reușită."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Hidroelectrica options",
+        "title": "Setări Hidroelectrica",
         "data": {
-          "scan_interval": "Update interval",
-          "import_statistics": "Import monthly usage into statistics (Energy dashboard)",
-          "accounts": "Accounts"
+          "scan_interval": "Interval actualizare",
+          "import_statistics": "Importă consumul lunar în statistici (dashboard Energy)",
+          "accounts": "Coduri de încasare"
         }
       }
     }
@@ -49,118 +49,118 @@
   "entity": {
     "sensor": {
       "sold": {
-        "name": "Balance due"
+        "name": "Sold de plată"
       },
       "restanta": {
-        "name": "Overdue amount"
+        "name": "Sumă restantă"
       },
       "scadenta": {
-        "name": "Due date"
+        "name": "Scadență"
       },
       "ultima_factura": {
-        "name": "Last invoice"
+        "name": "Ultima factură"
       },
       "index": {
-        "name": "Meter index"
+        "name": "Index contor"
       },
       "index_productie": {
-        "name": "Production index"
+        "name": "Index producție"
       },
       "data_ultimei_citiri": {
-        "name": "Last reading date"
+        "name": "Data ultimei citiri"
       },
       "consum_luna": {
-        "name": "Last month usage"
+        "name": "Consum ultima lună"
       },
       "consum_an": {
-        "name": "Usage this year"
+        "name": "Consum anul curent"
       },
       "plati_an": {
-        "name": "Payments this year"
+        "name": "Plăți anul curent"
       },
       "fereastra_inceput": {
-        "name": "Reading window start"
+        "name": "Început autocitire"
       },
       "fereastra_sfarsit": {
-        "name": "Reading window end"
+        "name": "Sfârșit autocitire"
       },
       "contract": {
-        "name": "Contract details"
+        "name": "Date contract"
       }
     },
     "binary_sensor": {
       "fereastra_citire": {
-        "name": "Reading window open"
+        "name": "Autocitire deschisă"
       },
       "factura_restanta": {
-        "name": "Overdue invoice"
+        "name": "Factură restantă"
       }
     },
     "number": {
       "index_nou": {
-        "name": "Index to send"
+        "name": "Index de trimis"
       }
     },
     "button": {
       "trimite_index": {
-        "name": "Send index"
+        "name": "Trimite index"
       },
       "actualizeaza": {
-        "name": "Refresh now"
+        "name": "Actualizează acum"
       }
     }
   },
   "exceptions": {
     "unknown_account": {
-      "message": "Account {account} is not configured."
+      "message": "Codul de încasare {account} nu este configurat."
     },
     "pick_account": {
-      "message": "Several accounts are configured: fill in the account field."
+      "message": "Ai mai multe coduri de încasare: completează câmpul cont."
     },
     "index_too_low": {
-      "message": "Index {value} is lower than the last one ({last})."
+      "message": "Indexul {value} este mai mic decât ultimul index ({last})."
     },
     "index_too_high": {
-      "message": "Index {value} looks wrong: far above the last one ({last})."
+      "message": "Indexul {value} pare greșit: e mult peste ultimul index ({last})."
     },
     "window_closed": {
-      "message": "The reading window is closed (next: {start} – {end})."
+      "message": "Perioada de autocitire nu este deschisă (următoarea: {start} – {end})."
     },
     "no_meter": {
-      "message": "Meter serial is unknown yet. Press Refresh now and retry."
+      "message": "Nu cunosc seria contorului încă. Apasă Actualizează acum și reîncearcă."
     },
     "no_index_set": {
-      "message": "Set Index to send first."
+      "message": "Completează întâi Index de trimis."
     },
     "rejected": {
-      "message": "Hidroelectrica rejected the index: {message}"
+      "message": "Hidroelectrica a respins indexul: {message}"
     },
     "api_error": {
-      "message": "iHidro error: {error}"
+      "message": "Eroare iHidro: {error}"
     }
   },
   "services": {
     "trimite_index": {
-      "name": "Send index",
-      "description": "Send the meter index to Hidroelectrica.",
+      "name": "Trimite index",
+      "description": "Trimite indexul contorului la Hidroelectrica (autocitire).",
       "fields": {
         "index": {
           "name": "Index",
-          "description": "Value shown on the meter, kWh."
+          "description": "Valoarea afișată pe contor, în kWh."
         },
         "cont": {
-          "name": "Account",
-          "description": "Only needed with several accounts."
+          "name": "Cod încasare",
+          "description": "Necesar doar dacă ai mai multe locuri de consum."
         },
         "doar_validare": {
-          "name": "Validate only",
-          "description": "Check the index without sending it."
+          "name": "Doar validare",
+          "description": "Verifică indexul fără să-l trimită."
         }
       }
     },
     "actualizeaza": {
-      "name": "Refresh",
-      "description": "Reload all data from iHidro now."
+      "name": "Actualizează",
+      "description": "Reîncarcă imediat toate datele din iHidro."
     }
   }
 }
