@@ -1,0 +1,142 @@
+"""End-to-end tests against mocked iHidro responses."""
+
+from datetime import date, timedelta
+
+import pytest
+
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.hidroelectrica_ro.const import DOMAIN
+
+H = "https://hidroelectrica-svc.smartcmobile.com"
+TODAY = date.today()
+DUE_PAST = (TODAY - timedelta(days=20)).strftime("%m/%d/%Y")
+OPEN_START = (TODAY - timedelta(days=1)).strftime("%m/%d/%Y")
+OPEN_END = (TODAY + timedelta(days=2)).strftime("%m/%d/%Y")
+
+
+def mock_api(aioclient_mock, *, bad_password=False, window_open=True):
+    aioclient_mock.post(f"{H}/API/UserLogin/GetId", json={"result": {"Data": {"key": "k", "tokenId": "t"}}})
+    aioclient_mock.post(
+        f"{H}/API/UserLogin/ValidateUserLogin",
+        json={"result": {"Status": "Error", "Message": "bad", "Data": {"Table": []}}}
+        if bad_password
+        else {"result": {"Data": {"Table": [{"UserID": "42", "SessionToken": "s"}]}}},
+    )
+    aioclient_mock.post(
+        f"{H}/API/UserLogin/GetUserSetting",
+        json={"result": {"Data": {"Table1": [{"UtilityAccountNumber": "8000111222", "AccountNumber": "375", "Address": "Str X"}]}}},
+    )
+    aioclient_mock.post(
+        f"{H}/Service/Billing/GetBill",
+        json={"result": {"billamount": "523.97", "rembalance": "1398.54", "duedate": DUE_PAST, "invoicenumber": "ENC"}},
+    )
+    aioclient_mock.post(
+        f"{H}/Service/SelfMeterReading/GetWindowDates",
+        json={"result": {"Data": {"Is_Window_Open": "1" if window_open else "0", "NextMonthOpeningDate": OPEN_START, "NextMonthClosingDate": OPEN_END}}},
+    )
+    aioclient_mock.post(
+        f"{H}/Service/SelfMeterReading/GetPods",
+        json={"result": {"Data": [{"installation": "4000", "pod": "5940", "accountID": "9900"}]}},
+    )
+    aioclient_mock.post(f"{H}/Service/Usage/GetMultiMeter", json={"result": {"Data": []}})
+    aioclient_mock.post(
+        f"{H}/Service/Billing/GetBillingHistoryList",
+        json={"result": {
+            "objBillingHistoryEntity": [
+                {"invoiceId": "1", "invoiceDate": "10/13/2026", "dueDate": "11/12/2026", "amount": "284.43", "invoiceType": "Estimare"},
+                {"invoiceId": "2", "invoiceDate": "11/12/2026", "dueDate": "12/14/2026", "amount": "523.97", "invoiceType": "Regularizare"},
+            ],
+            "objBillingPaymentHistoryEntity": [
+                {"paymentDate": f"01/10/{TODAY.year}", "amount": "204.48", "channel": "Incasari-Online"},
+                {"paymentDate": f"02/10/{TODAY.year}", "amount": "275.40", "channel": "Incasari-Online"},
+            ],
+        }},
+    )
+    aioclient_mock.post(
+        f"{H}/Service/Usage/GetUsageGeneration",
+        json={"result": {"Data": {"objUsageGenerationResultSetTwo": [
+            {"Year": str(TODAY.year), "Month": "1", "UsageValue": "305", "UsageCost": "352.14"},
+            {"Year": str(TODAY.year), "Month": "2", "UsageValue": "256", "UsageCost": "295.98"},
+        ]}}},
+    )
+    aioclient_mock.post(
+        f"{H}/Service/IndexHistory/GetMeterReadHistory",
+        json={"result": {"Data": [
+            {"Index": "14058", "Registers": "1.8.0", "CounterSeries": "2010", "Date": "16.10.2026"},
+            {"Index": "14128", "Registers": "1.8.0", "CounterSeries": "2010", "Date": "23.10.2026"},
+        ]}},
+    )
+    aioclient_mock.post(
+        f"{H}/Service/SelfMeterReading/GetPreviousMeterRead",
+        json={"result": {"Data": [{"prevMRResult": "14128", "serialNumber": "2010", "registerCat": "1.8.0", "distributor": "DEER"}]}},
+    )
+    aioclient_mock.post(f"{H}/Service/SelfMeterReading/GetMeterValue", json={"result": {"Status": "Success"}})
+    aioclient_mock.post(f"{H}/Service/SelfMeterReading/SubmitSelfMeterRead", json={"result": {"Status": "Success", "Message": "OK"}})
+
+
+async def test_config_flow(hass: HomeAssistant, aioclient_mock) -> None:
+    mock_api(aioclient_mock)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"username": "a@b.ro", "password": "x"}
+    )
+    assert result["type"] == "create_entry"
+    assert result["data"]["accounts"] == ["8000111222"]
+    await hass.async_block_till_done()
+
+
+async def test_bad_password(hass: HomeAssistant, aioclient_mock) -> None:
+    mock_api(aioclient_mock, bad_password=True)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"username": "a@b.ro", "password": "x"}
+    )
+    assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def _setup(hass, aioclient_mock, **kw):
+    mock_api(aioclient_mock, **kw)
+    entry = MockConfigEntry(domain=DOMAIN, data={"username": "a@b.ro", "password": "x", "accounts": ["8000111222"]}, unique_id="a@b.ro")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_entities(hass: HomeAssistant, aioclient_mock) -> None:
+    await _setup(hass, aioclient_mock)
+    p = "hidroelectrica_8000111222_"
+    assert hass.states.get(f"sensor.{p}balance_due").state == "1398.54"
+    assert hass.states.get(f"sensor.{p}overdue_amount").state == "1398.54"
+    assert hass.states.get(f"binary_sensor.{p}overdue_invoice").state == "on"
+    assert hass.states.get(f"sensor.{p}last_invoice").state == "523.97"
+    assert hass.states.get(f"sensor.{p}meter_index").state == "14128.0"
+    assert hass.states.get(f"sensor.{p}last_reading_date").state == "2026-10-23"
+    assert hass.states.get(f"sensor.{p}last_month_usage").state == "256.0"
+    assert hass.states.get(f"sensor.{p}usage_this_year").state == "561.0"
+    assert hass.states.get(f"sensor.{p}payments_this_year").state == "479.88"
+    assert hass.states.get(f"binary_sensor.{p}reading_window_open").state == "on"
+    assert hass.states.get(f"number.{p}index_to_send").state == "14128.0"
+
+
+async def test_submit(hass: HomeAssistant, aioclient_mock) -> None:
+    await _setup(hass, aioclient_mock)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "trimite_index", {"index": 100}, blocking=True, return_response=True)
+    resp = await hass.services.async_call(DOMAIN, "trimite_index", {"index": 14400}, blocking=True, return_response=True)
+    assert resp["trimis"] is True
+    sent = [c for c in aioclient_mock.mock_calls if str(c[1]).endswith("SubmitSelfMeterRead")]
+    entity = sent[0][2]["UsageSelfMeterReadEntity"][0]
+    assert entity["newmeterread"] == "14400" and entity["distributor"] == "DEER" and entity["POD"] == "5940"
+
+
+async def test_submit_window_closed(hass: HomeAssistant, aioclient_mock) -> None:
+    await _setup(hass, aioclient_mock, window_open=False)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "trimite_index", {"index": 14400}, blocking=True, return_response=True)
+    dry = await hass.services.async_call(DOMAIN, "trimite_index", {"index": 14400, "doar_validare": True}, blocking=True, return_response=True)
+    assert "trimis" not in dry

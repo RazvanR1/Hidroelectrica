@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cont iHidro",
+        "description": "Folosește aceleași date ca în aplicația iHidro.",
+        "data": {
+          "username": "Email sau utilizator",
+          "password": "Parolă"
+        }
+      },
+      "accounts": {
+        "title": "Locuri de consum",
+        "description": "Alege codurile de încasare pe care le urmărești.",
+        "data": {
+          "accounts": "Coduri de încasare"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reautentificare iHidro",
+        "description": "Parola pentru {username} nu mai este acceptată. Introdu parola nouă.",
+        "data": {
+          "password": "Parolă"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Utilizator sau parolă greșită.",
+      "cannot_connect": "Nu mă pot conecta la iHidro. Încearcă mai târziu.",
+      "no_accounts": "Contul nu are niciun loc de consum."
+    },
+    "abort": {
+      "already_configured": "Contul este deja configurat.",
+      "reauth_successful": "Reautentificare reușită."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Setări Hidroelectrica",
+        "data": {
+          "scan_interval": "Interval actualizare",
+          "import_statistics": "Importă consumul lunar în statistici (dashboard Energy)",
+          "accounts": "Coduri de încasare"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sold": {
+        "name": "Sold de plată"
+      },
+      "restanta": {
+        "name": "Sumă restantă"
+      },
+      "scadenta": {
+        "name": "Scadență"
+      },
+      "ultima_factura": {
+        "name": "Ultima factură"
+      },
+      "index": {
+        "name": "Index contor"
+      },
+      "index_productie": {
+        "name": "Index producție"
+      },
+      "data_ultimei_citiri": {
+        "name": "Data ultimei citiri"
+      },
+      "consum_luna": {
+        "name": "Consum ultima lună"
+      },
+      "consum_an": {
+        "name": "Consum anul curent"
+      },
+      "plati_an": {
+        "name": "Plăți anul curent"
+      },
+      "fereastra_inceput": {
+        "name": "Început autocitire"
+      },
+      "fereastra_sfarsit": {
+        "name": "Sfârșit autocitire"
+      },
+      "contract": {
+        "name": "Date contract"
+      }
+    },
+    "binary_sensor": {
+      "fereastra_citire": {
+        "name": "Autocitire deschisă"
+      },
+      "factura_restanta": {
+        "name": "Factură restantă"
+      }
+    },
+    "number": {
+      "index_nou": {
+        "name": "Index de trimis"
+      }
+    },
+    "button": {
+      "trimite_index": {
+        "name": "Trimite index"
+      },
+      "actualizeaza": {
+        "name": "Actualizează acum"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_account": {
+      "message": "Codul de încasare {account} nu este configurat."
+    },
+    "pick_account": {
+      "message": "Ai mai multe coduri de încasare: completează câmpul cont."
+    },
+    "index_too_low": {
+      "message": "Indexul {value} este mai mic decât ultimul index ({last})."
+    },
+    "index_too_high": {
+      "message": "Indexul {value} pare greșit: e mult peste ultimul index ({last})."
+    },
+    "window_closed": {
+      "message": "Perioada de autocitire nu este deschisă (următoarea: {start} – {end})."
+    },
+    "no_meter": {
+      "message": "Nu cunosc seria contorului încă. Apasă Actualizează acum și reîncearcă."
+    },
+    "no_index_set": {
+      "message": "Completează întâi Index de trimis."
+    },
+    "rejected": {
+      "message": "Hidroelectrica a respins indexul: {message}"
+    },
+    "api_error": {
+      "message": "Eroare iHidro: {error}"
+    }
+  },
+  "services": {
+    "trimite_index": {
+      "name": "Trimite index",
+      "description": "Trimite indexul contorului la Hidroelectrica (autocitire).",
+      "fields": {
+        "index": {
+          "name": "Index",
+          "description": "Valoarea afișată pe contor, în kWh."
+        },
+        "cont": {
+          "name": "Cod încasare",
+          "description": "Necesar doar dacă ai mai multe locuri de consum."
+        },
+        "doar_validare": {
+          "name": "Doar validare",
+          "description": "Verifică indexul fără să-l trimită."
+        }
+      }
+    },
+    "actualizeaza": {
+      "name": "Actualizează",
+      "description": "Reîncarcă imediat toate datele din iHidro."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "entity": {
+    "sensor": {
+      "sold": {"default": "mdi:cash"},
+      "restanta": {"default": "mdi:cash-clock"},
+      "scadenta": {"default": "mdi:calendar-alert"},
+      "ultima_factura": {"default": "mdi:file-document-outline"},
+      "index": {"default": "mdi:counter"},
+      "index_productie": {"default": "mdi:solar-power"},
+      "data_ultimei_citiri": {"default": "mdi:calendar-check"},
+      "consum_luna": {"default": "mdi:lightning-bolt"},
+      "consum_an": {"default": "mdi:chart-bar"},
+      "plati_an": {"default": "mdi:cash-register"},
+      "fereastra_inceput": {"default": "mdi:calendar-start"},
+      "fereastra_sfarsit": {"default": "mdi:calendar-end"},
+      "contract": {"default": "mdi:file-certificate-outline"}
+    },
+    "binary_sensor": {
+      "fereastra_citire": {"default": "mdi:clock-outline", "state": {"on": "mdi:clock-alert"}},
+      "factura_restanta": {"default": "mdi:invoice-check", "state": {"on": "mdi:invoice-alert"}}
+    }
+  },
+  "services": {
+    "trimite_index": {"service": "mdi:send"},
+    "actualizeaza": {"service": "mdi:refresh"}
+  }
+}

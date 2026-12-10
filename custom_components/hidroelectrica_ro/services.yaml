@@ -1,0 +1,21 @@
+trimite_index:
+  fields:
+    index:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9999999
+          mode: box
+          unit_of_measurement: kWh
+    cont:
+      required: false
+      example: "8000123456"
+      selector:
+        text:
+    doar_validare:
+      required: false
+      default: false
+      selector:
+        boolean:
+actualizeaza:

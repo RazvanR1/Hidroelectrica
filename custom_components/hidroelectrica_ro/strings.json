@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "iHidro account",
+        "description": "Use the same login as the iHidro app.",
+        "data": {
+          "username": "Email or username",
+          "password": "Password"
+        }
+      },
+      "accounts": {
+        "title": "Supply points",
+        "description": "Pick the accounts to track.",
+        "data": {
+          "accounts": "Accounts"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate iHidro",
+        "description": "The password for {username} is no longer accepted. Enter the new one.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid username or password.",
+      "cannot_connect": "Cannot reach iHidro. Try again later.",
+      "no_accounts": "The login has no supply points."
+    },
+    "abort": {
+      "already_configured": "Account already configured.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hidroelectrica options",
+        "data": {
+          "scan_interval": "Update interval",
+          "import_statistics": "Import monthly usage into statistics (Energy dashboard)",
+          "accounts": "Accounts"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sold": {
+        "name": "Balance due"
+      },
+      "restanta": {
+        "name": "Overdue amount"
+      },
+      "scadenta": {
+        "name": "Due date"
+      },
+      "ultima_factura": {
+        "name": "Last invoice"
+      },
+      "index": {
+        "name": "Meter index"
+      },
+      "index_productie": {
+        "name": "Production index"
+      },
+      "data_ultimei_citiri": {
+        "name": "Last reading date"
+      },
+      "consum_luna": {
+        "name": "Last month usage"
+      },
+      "consum_an": {
+        "name": "Usage this year"
+      },
+      "plati_an": {
+        "name": "Payments this year"
+      },
+      "fereastra_inceput": {
+        "name": "Reading window start"
+      },
+      "fereastra_sfarsit": {
+        "name": "Reading window end"
+      },
+      "contract": {
+        "name": "Contract details"
+      }
+    },
+    "binary_sensor": {
+      "fereastra_citire": {
+        "name": "Reading window open"
+      },
+      "factura_restanta": {
+        "name": "Overdue invoice"
+      }
+    },
+    "number": {
+      "index_nou": {
+        "name": "Index to send"
+      }
+    },
+    "button": {
+      "trimite_index": {
+        "name": "Send index"
+      },
+      "actualizeaza": {
+        "name": "Refresh now"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_account": {
+      "message": "Account {account} is not configured."
+    },
+    "pick_account": {
+      "message": "Several accounts are configured: fill in the account field."
+    },
+    "index_too_low": {
+      "message": "Index {value} is lower than the last one ({last})."
+    },
+    "index_too_high": {
+      "message": "Index {value} looks wrong: far above the last one ({last})."
+    },
+    "window_closed": {
+      "message": "The reading window is closed (next: {start} – {end})."
+    },
+    "no_meter": {
+      "message": "Meter serial is unknown yet. Press Refresh now and retry."
+    },
+    "no_index_set": {
+      "message": "Set Index to send first."
+    },
+    "rejected": {
+      "message": "Hidroelectrica rejected the index: {message}"
+    },
+    "api_error": {
+      "message": "iHidro error: {error}"
+    }
+  },
+  "services": {
+    "trimite_index": {
+      "name": "Send index",
+      "description": "Send the meter index to Hidroelectrica.",
+      "fields": {
+        "index": {
+          "name": "Index",
+          "description": "Value shown on the meter, kWh."
+        },
+        "cont": {
+          "name": "Account",
+          "description": "Only needed with several accounts."
+        },
+        "doar_validare": {
+          "name": "Validate only",
+          "description": "Check the index without sending it."
+        }
+      }
+    },
+    "actualizeaza": {
+      "name": "Refresh",
+      "description": "Reload all data from iHidro now."
+    }
+  }
+}
