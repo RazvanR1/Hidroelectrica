@@ -158,9 +158,17 @@ class MonthUsage:
     month: date  # first day of the month
     kwh: float
     cost: float | None
+    days: int | None = None
+    period: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
-        return {"luna": self.month.strftime("%Y-%m"), "kwh": self.kwh, "lei": self.cost}
+        return {
+            "luna": self.month.strftime("%Y-%m"),
+            "kwh": self.kwh,
+            "lei": self.cost,
+            "perioada": self.period,
+            "zile": self.days,
+        }
 
 
 @dataclass(slots=True)
@@ -385,11 +393,6 @@ _MONTH_ABBR = {
 
 
 def _usage_month(row: dict[str, Any]) -> date | None:
-    for key in ("UsageDate", "Date", "ReadDate", "BillDate", "FromDate", "StartDate"):
-        val = get(row, key)
-        parsed = to_date(val) if val else None
-        if parsed:
-            return parsed.replace(day=1)
     year = get(row, "Year", "UsageYear")
     month = get(row, "Month", "MonthNumber", "DisplayMonth", "MonthName")
     if year and month:
@@ -399,7 +402,11 @@ def _usage_month(row: dict[str, Any]) -> date | None:
             try:
                 return date(int(str(year)[:4]), num, 1)
             except ValueError:
-                return None
+                pass
+    for key in ("UsageDate", "ToDate", "Date"):
+        parsed = to_date(get(row, key), day_first=True)
+        if parsed:
+            return parsed.replace(day=1)
     return None
 
 
@@ -413,16 +420,21 @@ def parse_usage(resp: dict[str, Any] | None, out: AccountData) -> None:
         if not isinstance(row, dict):
             continue
         month = _usage_month(row)
-        kwh = to_float(get(row, "UsageValue", "Usage", "TotalUsage", "Consumption", "Value"))
+        kwh = to_float(get(row, "value", "Usage", "TotalUsage", "Consumption"))
         if month is None or kwh is None:
             continue
-        cost = to_float(get(row, "UsageCost", "Cost", "Amount", "BillAmount", "Dollar"))
+        cost = to_float(get(row, "UsageValue", "UsageCost", "Cost", "Amount"))
+        days = to_float(get(row, "BillingDays"))
+        period = get(row, "BilingDates", "BillingDates")
         prev = months.get(month)
         if prev:
             prev.kwh += kwh
             if cost is not None:
                 prev.cost = (prev.cost or 0) + cost
         else:
-            months[month] = MonthUsage(month=month, kwh=kwh, cost=cost)
+            months[month] = MonthUsage(
+                month=month, kwh=kwh, cost=cost,
+                days=int(days) if days else None, period=period,
+            )
     if months:
         out.usage = [months[k] for k in sorted(months)]

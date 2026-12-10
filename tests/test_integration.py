@@ -59,8 +59,8 @@ def mock_api(aioclient_mock, *, bad_password=False, window_open=True):
     aioclient_mock.post(
         f"{H}/Service/Usage/GetUsageGeneration",
         json={"result": {"Data": {"objUsageGenerationResultSetTwo": [
-            {"Year": str(TODAY.year), "Month": "1", "UsageValue": "305", "UsageCost": "352.14"},
-            {"Year": str(TODAY.year), "Month": "2", "UsageValue": "256", "UsageCost": "295.98"},
+            {"Month": 1, "Year": TODAY.year, "UsageDate": "28/01/2026", "UsageValue": 352.14, "value": 305, "BillingDays": "31"},
+            {"Month": 2, "Year": TODAY.year, "UsageDate": "28/02/2026", "UsageValue": 295.98, "value": 256, "BillingDays": "31"},
         ]}}},
     )
     aioclient_mock.post(

@@ -79,7 +79,11 @@ def _usage_attrs(d: AccountData) -> dict[str, Any]:
     out: dict[str, Any] = {}
     if last:
         out["luna"] = f"{MONTHS_RO[last.month.month - 1]} {last.month.year}"
-        out["cost_estimat"] = last.cost
+        out["cost"] = last.cost
+        out["perioada_facturare"] = last.period
+        out["zile"] = last.days
+        if last.days:
+            out["medie_zilnica_kwh"] = round(last.kwh / last.days, 2)
     out["lunar"] = [u.as_dict() for u in d.usage[-24:]]
     return out
 

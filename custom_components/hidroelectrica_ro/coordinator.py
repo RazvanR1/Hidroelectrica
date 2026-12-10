@@ -180,11 +180,6 @@ class HidroCoordinator(DataUpdateCoordinator[dict[str, AccountState]]):
             except Exception:  # noqa: BLE001 - one bad block must not kill the rest
                 _LOGGER.exception("Nu am putut interpreta %s pentru %s", key, acc.uan)
         state.data = data
-        if heavy and not getattr(self, "_usage_logged", False):
-            rows = (parser.data(state.raw.get("usage")) or {}).get("objUsageGenerationResultSetTwo") or []
-            if rows:
-                self._usage_logged = True
-                _LOGGER.info("iHidro usage sample (pentru depanare): %s", rows[-1])
         return state
 
     @staticmethod
