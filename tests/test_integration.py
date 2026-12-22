@@ -14,8 +14,10 @@ from custom_components.hidroelectrica_ro.const import DOMAIN
 H = "https://hidroelectrica-svc.smartcmobile.com"
 TODAY = date.today()
 DUE_PAST = (TODAY - timedelta(days=20)).strftime("%d/%m/%Y")
-OPEN_START = (TODAY - timedelta(days=1)).strftime("%m/%d/%Y")
-OPEN_END = (TODAY + timedelta(days=2)).strftime("%m/%d/%Y")
+OPEN_START_D = TODAY - timedelta(days=1) if TODAY.day > 1 else TODAY
+OPEN_START = OPEN_START_D.strftime("%m/%d/%Y")
+OPEN_END_D = TODAY + timedelta(days=2) if TODAY.day < 26 else TODAY
+OPEN_END = OPEN_END_D.strftime("%m/%d/%Y")
 
 
 def mock_api(aioclient_mock, *, bad_password=False, window_open=True):
@@ -36,7 +38,7 @@ def mock_api(aioclient_mock, *, bad_password=False, window_open=True):
     )
     aioclient_mock.post(
         f"{H}/Service/SelfMeterReading/GetWindowDates",
-        json={"result": {"Data": {"Is_Window_Open": "1" if window_open else "0", "NextMonthOpeningDate": OPEN_START, "NextMonthClosingDate": OPEN_END}}},
+        json={"result": {"Data": {"Is_Window_Open": "1" if window_open else "0", "OpeningDate": str(OPEN_START_D.day), "ClosingDate": str(OPEN_END_D.day), "NextMonthOpeningDate": "22/01/2027", "NextMonthClosingDate": "26/12/2026"}}},
     )
     aioclient_mock.post(
         f"{H}/Service/SelfMeterReading/GetPods",
@@ -121,6 +123,8 @@ async def test_entities(hass: HomeAssistant, aioclient_mock) -> None:
     assert hass.states.get(f"sensor.{p}plati_anul_curent").state == "479.88"
     assert hass.states.get(f"binary_sensor.{p}autocitire_deschisa").state == "on"
     assert hass.states.get(f"number.{p}index_de_trimis").state == "14128.0"
+    w = hass.states.get(f"binary_sensor.{p}autocitire_deschisa").attributes
+    assert w["inceput"] == OPEN_START_D.isoformat() and w["sfarsit"] == OPEN_END_D.isoformat()
 
 
 async def test_submit(hass: HomeAssistant, aioclient_mock) -> None:

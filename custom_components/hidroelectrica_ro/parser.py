@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import re
 from typing import Any
 
@@ -296,25 +296,34 @@ def parse_window(resp: dict[str, Any] | None, out: AccountData) -> None:
         return
     today = date.today()
 
-    def resolve(*names: str) -> date | None:
-        raw = get(d, *names)
-        if raw is None:
+    def day_of(name: str, base: date) -> date | None:
+        raw = get(d, name)
+        if raw is None or not re.fullmatch(r"\d{1,2}", str(raw).strip()):
             return None
-        if re.fullmatch(r"\d{1,2}", str(raw).strip()):
-            try:
-                return today.replace(day=int(raw))
-            except ValueError:
-                return None
-        return to_date(raw)
+        try:
+            return base.replace(day=int(raw))
+        except ValueError:
+            return None
 
-    start = resolve("NextMonthOpeningDate", "OpeningDate", "WindowStartDate")
-    end = resolve("NextMonthClosingDate", "ClosingDate", "WindowEndDate")
+    flag = get(d, "Is_Window_Open", "IsWindowOpen")
+    is_open = None if flag is None else str(flag).strip().lower() in ("1", "true", "yes")
+
+    if is_open:
+        # Open now: OpeningDate/ClosingDate are day numbers of the current month;
+        # NextMonth* already point to the following window.
+        start = day_of("OpeningDate", today)
+        end = day_of("ClosingDate", today)
+    else:
+        start = to_date(get(d, "NextMonthOpeningDate"), day_first=True)
+        if start is None or start < today:
+            start = day_of("OpeningDate", today)
+            if start and start < today:
+                nxt = (today.replace(day=1) + timedelta(days=32)).replace(day=1)
+                start = day_of("OpeningDate", nxt)
+        end = day_of("ClosingDate", start) if start else None
     if start and end and end < start:
         end = None
-    flag = get(d, "Is_Window_Open", "IsWindowOpen")
-    if flag is not None:
-        is_open = str(flag).strip().lower() in ("1", "true", "yes")
-    else:
+    if is_open is None:
         is_open = bool(start and end and start <= today <= end)
     out.window = Window(is_open=is_open, start=start, end=end)
 
