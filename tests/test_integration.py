@@ -1,5 +1,6 @@
 """End-to-end tests against mocked iHidro responses."""
 
+import json
 from datetime import date, timedelta
 
 import pytest
@@ -10,6 +11,7 @@ from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.hidroelectrica_ro.const import DOMAIN
+from custom_components.hidroelectrica_ro.diagnostics import async_get_config_entry_diagnostics
 
 H = "https://hidroelectrica-svc.smartcmobile.com"
 TODAY = date.today()
@@ -144,3 +146,11 @@ async def test_submit_window_closed(hass: HomeAssistant, aioclient_mock) -> None
         await hass.services.async_call(DOMAIN, "trimite_index", {"index": 14400}, blocking=True, return_response=True)
     dry = await hass.services.async_call(DOMAIN, "trimite_index", {"index": 14400, "doar_validare": True}, blocking=True, return_response=True)
     assert "trimis" not in dry
+
+
+async def test_diagnostics_have_no_personal_data(hass: HomeAssistant, aioclient_mock) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    text = json.dumps(await async_get_config_entry_diagnostics(hass, entry), default=str)
+    for secret in ("a@b.ro", "8000111222", '"375"', "Str X", "5940", "9900", '"4000"', '"2010"', '"ENC"'):
+        assert secret not in text
+    assert "523.97" in text and "14128" in text
